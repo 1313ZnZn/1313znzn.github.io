@@ -150,8 +150,69 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
   .stages li:nth-child(n) { --indent: 0px; margin-right: 2px; padding-inline: 6px; gap: 4px; }
   .stages span { font-size: 12px; }
 }
+
+/* A highlight under the label also gives instant feedback with reduced motion. */
+:is(nav a, .action, summary) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+:is(nav a, .action, summary)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(110deg, rgb(187 211 248 / 54%), rgb(212 207 249 / 55%));
+  opacity: 0;
+}
+:is(nav a, .action, summary):active::before { opacity: 1; }
+.action:active {
+  box-shadow: inset 1px 2px 5px rgb(98 117 158 / 23%), inset -1px -1px 3px white;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(nav a, .action, summary)::before {
+    transform: scale(1.15);
+    transition: transform 390ms cubic-bezier(.18,.75,.25,1), opacity 390ms ease-out;
+  }
+  :is(nav a, .action, summary):active::before {
+    transform: scale(.14,.72);
+    transition: none;
+  }
+  summary::before { transform-origin: calc(100% - 26px) center; }
+  .action, nav a {
+    transition: transform 210ms cubic-bezier(.2,1.55,.35,1), box-shadow 180ms ease-out;
+  }
+  :is(.action, nav a):active { transform: translateY(2px) scale(.975); transition-duration: 65ms; }
+  .action span { transition: transform 230ms cubic-bezier(.22,1.55,.32,1); }
+  .action:active span { transform: translateY(3px); transition-duration: 65ms; }
+  summary::after { transition: transform 240ms cubic-bezier(.22,.8,.25,1); }
+  :is(.notebook, .about):target h2 { animation: section-arrival 800ms ease-out; }
+}
+@keyframes section-arrival {
+  0%, 45% { color: #4965a3; }
+  100% { color: var(--ink); }
+}
+
+/* The native disclosure keeps its semantics in browsers without size interpolation. */
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) and (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size 245ms cubic-bezier(.25,.75,.3,1), opacity 170ms ease,
+                  content-visibility 245ms allow-discrete;
+    }
+    details[open]::details-content { block-size: auto; opacity: 1; }
+  }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media (forced-colors: active) {
+  :is(nav a, .action, summary):active { outline: 2px solid Highlight; outline-offset: -2px; }
   .stages li::after, .stages b::before, .kicker::before { background: CanvasText; }
   .mast, nav, .sequence, .diagram, .action, details, .about { border-color: CanvasText; }
 }
