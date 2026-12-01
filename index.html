@@ -40,12 +40,12 @@
       <h2 id="notebook-title">Notebook</h2>
       <p class="section-dek">Three questions from the networking experiments.</p>
       <details open>
-        <summary>How long did a round trip take?</summary>
-        <p>Five ICMP probes to the public reference site <code>octocat.github.io</code> returned in 220–229 ms, with a reported average of 224 ms. A browser fetching a page also spends time establishing a connection, negotiating TLS and waiting for the server to return content.</p>
+        <summary>What does a ping to this page measure?</summary>
+        <p>A DNS lookup for <code>1313znzn.github.io</code> supplies an address to test. A ping to that address measures how long an ICMP echo takes to return. Fetching this page also takes time to connect, negotiate TLS and receive the HTML. The two timings answer different questions.</p>
       </details>
       <details>
         <summary>Why does a route have gaps?</summary>
-        <p>Hop 3 in the reference trace gave no replies, yet hop 4 responded. A router can forward traffic while limiting its replies to probes. The trace stopped at its twelve-hop limit, so the rest of the route remains unknown.</p>
+        <p>Traceroute sends probes with increasing time-to-live values. An asterisk marks a probe that received no reply within the timeout. If a later hop replies, the path carried a probe beyond the silent hop. Only a reply from the destination confirms that the trace reached the chosen endpoint.</p>
       </details>
       <details>
         <summary>What happens to an incomplete video frame?</summary>
@@ -54,7 +54,7 @@
     </section>
     <section class="about" id="about" aria-labelledby="about-title">
       <h2 id="about-title">About this notebook</h2>
-      <p>These notes accompany CSI205TC Networking and Distributed Computing. The DNS, ping and route observations above refer to a reference site. The video experiment ran on a single host. The diagram shows a new TCP connection. A browser may reuse an existing connection or use QUIC.</p>
+      <p>These notes accompany CSI205TC Networking and Distributed Computing. The web experiment studies the GitHub Pages host serving this notebook. The video experiment ran on a single host. The diagram shows a fresh TCP connection. A browser can also reuse an existing connection or use QUIC.</p>
     </section>
   </main>
   <footer><span>Ranxin You · Networking field notes</span><a href="#top">Back to top ↑</a></footer>
