@@ -3,60 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ranxin You’s CSI205TC notebook on DNS, HTTPS and video streaming over sockets.">
+  <meta name="description" content="Ranxin You’s illustrated CSI205TC field notes on DNS, HTTPS and video streaming.">
   <title>Ranxin You — Networking Field Notes</title>
   <link rel="stylesheet" href="style.css">
+  <script src="journey.js" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="mast">
-    <a class="identity" href="#top">Ranxin You</a>
+  <header class="mast shell">
+    <a class="identity" href="#top"><i class="stack" aria-hidden="true"></i>Ranxin You</a>
     <nav aria-label="Primary"><a href="#notebook">Notebook</a><a href="#about">About</a></nav>
   </header>
-  <main id="main">
+  <main id="main" class="shell">
     <section class="hero" aria-labelledby="title">
       <div class="intro">
         <p class="kicker">CSI205TC field notes</p>
         <h1 id="title">Following<br><em>a packet.</em></h1>
-        <p class="dek">I’m Ranxin You. This notebook follows a web request from DNS to HTTPS and a video frame from a sender to a receiver.</p>
-        <a class="action" href="#notebook">Read the notebook <span aria-hidden="true">↓</span></a>
+        <p class="dek">I’m Ranxin You. Follow a web request from DNS to HTTPS, and a video frame from sender to receiver.</p>
+        <div class="actions"><a class="button primary" href="#notebook">Read the notebook <span aria-hidden="true">→</span></a><button class="button toggle hero-toggle" type="button" hidden><i class="play-icon" aria-hidden="true"></i><span>Play the journey</span></button></div>
       </div>
-      <figure class="sequence">
-        <figcaption>A page request</figcaption>
-        <p class="variant">A fresh HTTPS connection over TCP</p>
-        <div class="diagram" aria-label="Illustration of four stages">
-          <div class="lane-labels"><span>Client</span><span>Peer</span></div>
-          <ol class="stages">
-            <li><b>DNS</b><span>Resolve the name</span></li>
-            <li><b>TCP</b><span>Open a connection</span></li>
-            <li><b>TLS</b><span>Negotiate encryption</span></li>
-            <li><b>HTTP</b><span>Request the page</span></li>
+      <figure class="sequence" aria-labelledby="journey-title">
+        <div class="art">
+          <canvas id="scene" width="720" height="365" aria-hidden="true"></canvas>
+          <ol class="protocols" aria-label="Phases of a fresh HTTPS request">
+            <li class="dns"><b>DNS</b><span class="sr"> — Resolve the hostname using a resolver</span></li>
+            <li class="tcp"><b>TCP</b><span class="sr"> — Connect to the selected endpoint</span></li>
+            <li class="tls"><b>TLS</b><span class="sr"> — Negotiate encryption</span></li>
+            <li class="http"><b>HTTP</b><span class="sr"> — Request the page over the encrypted connection</span></li>
           </ol>
+          <div class="caption"><span><strong id="journey-title">A page request</strong><small>A fresh HTTPS connection over TCP</small></span><i class="stack" aria-hidden="true"></i></div>
         </div>
-        <p class="diagram-note">DNS uses a resolver. The next three stages use the selected web endpoint. Arrows show the initiating direction.</p>
+        <div class="transport" hidden>
+          <button class="round toggle" type="button" aria-label="Play the journey"><i class="play-icon" aria-hidden="true"></i></button>
+          <label class="sr" for="progress">Journey progress</label>
+          <input type="range" id="progress" min="0" max="1000" value="0" step="1" aria-describedby="stage-info">
+          <output id="counter" for="progress" aria-hidden="true">01 / 04</output>
+        </div>
+        <span class="sr" id="stage-info">DNS — Resolve the hostname</span>
+        <noscript><p>DNS resolves the hostname. TCP connects, TLS secures the connection and HTTP requests the page.</p></noscript>
       </figure>
     </section>
-    <section class="notebook" id="notebook" aria-labelledby="notebook-title">
-      <h2 id="notebook-title">Notebook</h2>
-      <p class="section-dek">Three questions from the networking experiments.</p>
-      <details open>
-        <summary>What does a ping to this page measure?</summary>
+    <section id="notebook" class="notebook" aria-labelledby="notebook-title">
+      <h2 id="notebook-title">Inside the<br> notebook</h2>
+      <details class="note">
+        <summary><span class="illustration radar" aria-hidden="true"><i></i></span><span class="question">What does a<br> ping measure?</span><span class="arrow" aria-hidden="true">→</span></summary>
         <p>A DNS lookup for <code>1313znzn.github.io</code> supplies an address to test. A ping to that address measures how long an ICMP echo takes to return. Fetching this page also takes time to connect, negotiate TLS and receive the HTML. The two timings answer different questions.</p>
       </details>
-      <details>
-        <summary>Why does a route have gaps?</summary>
+      <details class="note">
+        <summary><span class="illustration route" aria-hidden="true"><canvas width="260" height="74"></canvas></span><span class="question">Why does a<br> route have gaps?</span><span class="arrow" aria-hidden="true">→</span></summary>
         <p>Traceroute sends probes with increasing time-to-live values. An asterisk marks a probe that received no reply within the timeout. If a later hop replies, the path carried a probe beyond the silent hop. Only a reply from the destination confirms that the trace reached the chosen endpoint.</p>
       </details>
-      <details>
-        <summary>What happens to an incomplete video frame?</summary>
+      <details class="note">
+        <summary><span class="illustration frames" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="question">What happens to<br> a missing frame?</span><span class="arrow" aria-hidden="true">→</span></summary>
         <p>In a local UDP streaming trial, the sender deliberately withheld a fragment from each of four JPEG frames. The receiver could still present the other 44 complete frames. Independent JPEGs make it possible to resume at the next complete image.</p>
       </details>
     </section>
-    <section class="about" id="about" aria-labelledby="about-title">
-      <h2 id="about-title">About this notebook</h2>
-      <p>These notes accompany CSI205TC Networking and Distributed Computing. The web experiment studies the GitHub Pages host serving this notebook. The video experiment ran on a single host. The diagram shows a fresh TCP connection. A browser can also reuse an existing connection or use QUIC.</p>
-    </section>
+    <section class="about" id="about" aria-labelledby="about-title"><h2 id="about-title">About this notebook</h2><p>These notes accompany CSI205TC Networking and Distributed Computing. The web experiment studies the GitHub Pages host serving this notebook. The video experiment ran on a single host. The diagram shows a fresh TCP connection. A browser can also reuse an existing connection or use QUIC.</p></section>
   </main>
-  <footer><span>Ranxin You · Networking field notes</span><a href="#top">Back to top ↑</a></footer>
+  <footer class="shell"><span>Ranxin You · Networking field notes</span><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
